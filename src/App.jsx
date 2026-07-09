@@ -11,7 +11,12 @@ import ProgressBar from "./ProgressBar/ProgressBar";
 import TodoList from "./TodoList/TodoList";
 import Forms2 from "./Forms2/Forms2";
 import FormTest from "./Forms2/FormTest";
-import OrderBook from "./OrderBook/OrderBook";
+import "./playGround";
+import HackerNews from "./HackerNews/HackerNews";
+import CoinDcx from "./CoinDcx/CoinDcx";
+import StarRating from "./startRating/starRating";
+import FAQ from "./faq/faq";
+import UndoableCounter from "./undoable_counter/UndoableCounter";
 
 function App() {
   return (
@@ -30,7 +35,12 @@ function App() {
       {/* <Pagination /> */}
       {/* <Forms2 /> */}
       {/* <FormTest /> */}
-      <OrderBook />
+      {/* <HackerNews /> */}
+      {/* <CoinDcx /> */}
+      {/* <StarRating /> */}
+      {/* <FAQ /> */}
+      {/* <UndoableCounter /> */}
+      {/* <ProgressBar /> */}
     </>
   );
 }

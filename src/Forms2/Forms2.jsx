@@ -53,7 +53,7 @@ const formSchema = {
 
 // ✅ setDeep
 function setDeep(obj, path, value) {
-  const keys = path.replace(/\[(\d+)\]/g, ".$1").split(".");
+  const keys = path.split(".");
   const newObj = { ...obj };
   let curr = newObj;
 
@@ -115,7 +115,7 @@ function validateAll(schema, values, parentKey = "", errors = {}) {
 
       case "objectArray":
         (value || []).forEach((item, index) => {
-          validateAll(field.properties, item, `${fullKey}[${index}]`, errors);
+          validateAll(field.properties, item, `${fullKey}.${index}`, errors);
         });
         if (field.rules) {
           errors[fullKey] = validateField(field, value);
@@ -156,10 +156,10 @@ const renderForm = (schema, values, handleChange, errors, parentKey = "") => {
             <div>{field.displayName}</div>
             {(values?.[key] || []).map((item, index) => (
               <input
-                key={`${fullKey}[${index}]`}
+                key={`${fullKey}.${index}`}
                 value={item}
                 onChange={(e) =>
-                  handleChange(`${fullKey}[${index}]`, e.target.value, field)
+                  handleChange(`${fullKey}.${index}`, e.target.value, field)
                 }
               />
             ))}
@@ -202,7 +202,7 @@ const renderForm = (schema, values, handleChange, errors, parentKey = "") => {
             <div style={{ paddingLeft: "20px" }}>
               {(values?.[key] || []).map((item, index) => (
                 <div
-                  key={`${fullKey}[${index}]`}
+                  key={`${fullKey}.${index}`}
                   style={{
                     border: "1px solid #ccc",
                     padding: "10px",
@@ -214,7 +214,7 @@ const renderForm = (schema, values, handleChange, errors, parentKey = "") => {
                     item,
                     handleChange,
                     errors,
-                    `${fullKey}[${index}]`
+                    `${fullKey}.${index}`
                   )}
                   <button
                     type="button"

@@ -1,42 +1,99 @@
 class SocketConnection {
-  constructor(url = "wss://echo.websocket.org", retryDelay = 3000) {
+  constructor(url = "wss://echo.websocket.events", retryDelay = 3000) {
     this.url = url;
-    this.ws = null;
     this.retryDelay = retryDelay;
+
+    this.ws = null;
+    this.reconnectTimer = null;
+    this.shouldReconnect = true;
+
     this.connect();
   }
 
-  logger(message, logLevel = "LOW") {
-    console.log(message, logLevel);
+  logger(message, level = "INFO") {
+    console.log(`[${level}]`, message);
   }
 
   connect() {
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN ||
+        this.ws.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
+
+    this.logger(`Connecting to ${this.url}`);
+
     this.ws = new WebSocket(this.url);
-    this.ws.addEventListener("open", () => {
-      this.logger("connected");
-    });
-    this.ws.addEventListener("message", (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        this.logger(JSON.stringify(`Data Recieved : ${data}`));
-      } catch (err) {
-        this.logger(JSON.stringify(`Invalid JSON received: ${err}`), "HIGH");
-        this.ws.dispatchEvent(new MessageEvent("close"));
-      }
-    });
-    this.ws.addEventListener("close", (event) => {
-      if (event.code === 1000) {
-        this.logger("Connection Closed normally", "normal");
-      } else {
-        this.logger(JSON.stringify(`Connection Closed, ${event}`), "normal");
-        setTimeout(() => this.connect(), this.retryDelay);
-      }
-    });
-    this.ws.addEventListener("error", (error) => {
-      this.logger(JSON.stringify(`Socket Error ${error}`), "HIGH");
-      this.ws.close();
-    });
+
+    this.ws.addEventListener("open", this.onOpen.bind(this));
+    this.ws.addEventListener("message", this.onMessage.bind(this));
+    this.ws.addEventListener("close", this.onClose.bind(this));
+    this.ws.addEventListener("error", this.onError.bind(this));
+  }
+
+  onOpen() {
+    this.logger("Connected");
+  }
+
+  onMessage(event) {
+    try {
+      const data = JSON.parse(event.data);
+      this.logger("Received:");
+      console.log(data);
+    } catch {
+      this.logger("Received non-JSON message", "WARN");
+      console.log(event.data);
+    }
+  }
+
+  onClose(event) {
+    this.logger(
+      `Socket Closed (code=${event.code}, reason=${event.reason})`,
+      "WARN",
+    );
+
+    if (!this.shouldReconnect) return;
+
+    clearTimeout(this.reconnectTimer);
+
+    this.reconnectTimer = setTimeout(() => {
+      this.logger("Reconnecting...");
+      this.connect();
+    }, this.retryDelay);
+  }
+
+  onError(error) {
+    this.logger("Socket Error", "ERROR");
+    console.error(error);
+
+    // close() will eventually trigger onClose()
+    this.ws.close();
+  }
+
+  send(data) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      this.logger("Socket not connected", "WARN");
+      return;
+    }
+
+    const message = typeof data === "string" ? data : JSON.stringify(data);
+
+    this.ws.send(message);
+
+    this.logger(`Sent: ${message}`);
+  }
+
+  disconnect() {
+    this.shouldReconnect = false;
+
+    clearTimeout(this.reconnectTimer);
+
+    if (this.ws) {
+      this.ws.close(1000, "Client disconnected");
+    }
   }
 }
 
-const wsClient = new SocketConnection();
+const socket = new SocketConnection();

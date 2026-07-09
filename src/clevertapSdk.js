@@ -1,20 +1,27 @@
 class CleverTab {
+  static instance = null;
+
   constructor(deviceInfo, regId) {
-    this.deviceInfo = deviceInfo;
-    this.regId = regId;
-    this.eventsInfo = [];
-    this.inervalId = null;
-    if (this.instance) {
-      return this.instance;
+    if (CleverTab.instance) {
+      return CleverTab.instance;
     }
-    this.instance = new CleverTab();
+
+    this.deviceInfo = deviceInfo;
+
+    this.regId = regId;
+
+    this.eventsInfo = [];
+
+    this.intervalId = null;
+
+    CleverTab.instance = this;
   }
 
   sendLog(eventName, payLoad) {
     this.eventsInfo.push({
       eventName: eventName,
       ...payLoad,
-      timeStamp: new Date(),  
+      timeStamp: new Date(),
     });
   }
 

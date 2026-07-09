@@ -1,0 +1,34 @@
+.actionArea {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+}
+
+.actionContainer {
+  display: flex;
+  gap: 20px;
+}
+
+.undoRedoArea {
+  padding-bottom: 40px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.historyArea {
+  margin-top: 20px;
+  background: black;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 10px;
+}
+
+.historyContent {
+  display: flex;
+  gap: 20px;
+}
