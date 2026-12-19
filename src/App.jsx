@@ -17,6 +17,8 @@ import CoinDcx from "./CoinDcx/CoinDcx";
 import StarRating from "./startRating/starRating";
 import FAQ from "./faq/faq";
 import UndoableCounter from "./undoable_counter/UndoableCounter";
+import FileExplorerNormalized from "./file_explorer_new/FileExplorerNormalized";
+import HighlightGame from "./highlightGame/HighlightGame";
 
 function App() {
   return (
@@ -41,6 +43,8 @@ function App() {
       {/* <FAQ /> */}
       {/* <UndoableCounter /> */}
       {/* <ProgressBar /> */}
+      {/* <FileExplorerNormalized /> */}
+      <HighlightGame />
     </>
   );
 }
